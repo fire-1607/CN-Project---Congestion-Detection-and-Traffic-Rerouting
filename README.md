@@ -84,7 +84,7 @@ Mininet network. Stop other controller and Mininet instances first.
 Run three trials per routing mode:
 
     sudo env PYTHONDONTWRITEBYTECODE=1 TRIALS=3 DURATION=25 RATE=5 \
-      .venv/bin/python experiments/run_experiments.py
+      /usr/bin/python3 experiments/run_experiments.py
 
 Environment variables:
 - TRIALS: number of runs per routing mode.
@@ -108,28 +108,33 @@ Outputs:
 - results/graphs/throughput.png
 - results/graphs/packet_loss.png
 - results/graphs/latency.png
+- results/graphs/recovery_time.png
 
 The summary includes means and sample standard deviations for the available
 trials.
 
-## 8. Initial Experimental Results
+## 8. Final Experimental Results
 
-The following values are from three static and three dynamic trials collected
-in the project VM.
+Three static-routing and three dynamic-rerouting trials were performed
+using a 5 Mbps UDP traffic source for 25 seconds.
 
 | Metric | Static routing | Dynamic rerouting |
 |---|---:|---:|
-| Mean receiver throughput | 1.914 Mbps | 4.935 Mbps |
-| Mean packet loss | 54.042% | 1.311% |
-| Mean measured one-way delay | 4341.885 ms | 366.073 ms |
+| Mean receiver throughput | 1.914 Mbps | 5.000 Mbps |
+| Mean packet loss | 54.044% | 0.000% |
+| Mean measured one-way delay | 4342.165 ms | 234.496 ms |
 | Backup route activated | 0/3 trials | 3/3 trials |
+| Mean recovery time | N/A | 1.001 seconds |
 
-These are observed results from this particular VM and configuration. They
-should not be assumed to generalize to other network environments.
+Recovery time is the controller-observed interval from congestion detection
+until a subsequent flow-statistics reply confirms packets on the backup path.
+It depends on polling and is not an exact packet-level interruption time.
 
-The delay is an application-level estimate based on timestamps taken by the
-sender and receiver. It includes queueing and host scheduling effects and is
-not a measurement of propagation delay alone.
+One-way delay is calculated from sender and receiver timestamps. It includes
+queueing and application-scheduling effects and is not pure propagation delay.
+
+These results describe the tested Mininet and virtual-machine configuration
+and should not be assumed to generalize to other network environments.
 
 ## 9. Limitations
 
