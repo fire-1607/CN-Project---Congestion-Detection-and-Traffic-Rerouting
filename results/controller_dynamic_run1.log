@@ -17,10 +17,18 @@ Switch 1 connected
 Switch 3 connected
 Switch 2 connected
 ROUTE CHANGE: PRIMARY via s2
-Link utilization: primary=0.0%, backup=0.0%
-Link utilization: primary=100.0%, backup=0.0%
+LINK_UTILIZATION: primary=0.0% backup=0.0%
+FLOW_STATS: route=primary switch=2 packets=0 bytes=0
+LINK_UTILIZATION: primary=99.7% backup=0.0%
+FLOW_STATS: route=primary switch=2 packets=284 bytes=353824
 CONGESTION DETECTED: switching to backup
 ROUTE CHANGE: BACKUP via s3
-Link utilization: primary=50.2%, backup=52.2%
-Link utilization: primary=0.0%, backup=52.3%
-Link utilization: primary=0.0%, backup=52.2%
+RECOVERY_TIME_SECONDS: 1.000260
+LINK_UTILIZATION: primary=100.4% backup=52.3%
+FLOW_STATS: route=backup switch=3 packets=1822 bytes=2284788
+LINK_UTILIZATION: primary=0.0% backup=52.3%
+FLOW_STATS: route=backup switch=3 packets=4431 bytes=5556474
+FLOW_STATS: route=backup switch=3 packets=7037 bytes=8824398
+LINK_UTILIZATION: primary=0.0% backup=52.2%
+LINK_UTILIZATION: primary=0.0% backup=52.2%
+FLOW_STATS: route=backup switch=3 packets=9903 bytes=12418362

@@ -1,5 +1,6 @@
 import csv
 import json
+import re
 import os
 import socket
 import subprocess
@@ -172,6 +173,14 @@ def run_trial(mode, trial, writer):
         controller_file.flush()
         controller_text = ctl_path.read_text()
         backup = "ROUTE CHANGE: BACKUP via s3" in controller_text
+        recovery_match = re.search(
+            r"RECOVERY_TIME_SECONDS:\s*([0-9.eE+-]+)",
+            controller_text,
+        )
+        recovery_time = (
+            float(recovery_match.group(1))
+            if recovery_match else None
+        )
 
         row = {
             "mode": mode,
@@ -186,6 +195,7 @@ def run_trial(mode, trial, writer):
             "mean_one_way_delay_ms": result.get(
                 "mean_one_way_delay_ms"
             ),
+            "recovery_time_seconds": recovery_time,
             "backup_route_activated": backup,
         }
         writer.writerow(row)
@@ -233,7 +243,8 @@ def main():
         "mode", "trial", "threshold", "packets_sent",
         "packets_received", "packets_lost", "packet_loss_percent",
         "throughput_mbps", "elapsed_seconds",
-        "mean_one_way_delay_ms", "backup_route_activated",
+        "mean_one_way_delay_ms", "recovery_time_seconds",
+        "backup_route_activated",
     ]
 
     with csv_path.open("w", newline="") as f:

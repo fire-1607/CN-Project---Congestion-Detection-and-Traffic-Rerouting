@@ -25,25 +25,27 @@ class ProjectTests(unittest.TestCase):
         for relative_path in PYTHON_FILES:
             with self.subTest(path=relative_path):
                 path = ROOT / relative_path
-                source = path.read_text()
-                compile(source, str(path), "exec")
+                compile(path.read_text(), str(path), "exec")
 
-    def test_udp_sender_receiver_headers_match(self):
+    def test_udp_headers_match(self):
         from application.udp_sender import HEADER as sender_header
         from application.udp_receiver import HEADER as receiver_header
 
-        packet = sender_header.pack(37, 123456789012)
+        payload = sender_header.pack(37, 123456789012)
         self.assertEqual(
-            receiver_header.unpack(packet),
+            receiver_header.unpack(payload),
             (37, 123456789012),
         )
 
-    def test_controller_configures_congestion_detection(self):
+    def test_controller_supports_flow_stats_and_recovery(self):
         source = (ROOT / "controller/controller.py").read_text()
         self.assertIn("CONGESTION_THRESHOLD", source)
         self.assertIn("EventOFPPortStatsReply", source)
+        self.assertIn("OFPFlowStatsRequest", source)
+        self.assertIn("EventOFPFlowStatsReply", source)
         self.assertIn("CONGESTION DETECTED", source)
         self.assertIn("BACKUP via s3", source)
+        self.assertIn("RECOVERY_TIME_SECONDS", source)
 
 
 if __name__ == "__main__":
