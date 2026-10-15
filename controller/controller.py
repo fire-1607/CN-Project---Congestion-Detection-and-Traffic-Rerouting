@@ -1,3 +1,4 @@
+import os
 import time
 
 from os_ken.base import app_manager
@@ -17,7 +18,7 @@ class CongestionController(app_manager.OSKenApp):
     PRIMARY_BW = 2_000_000
     BACKUP_BW = 10_000_000
 
-    CONGESTION_THRESHOLD = 0.70
+    CONGESTION_THRESHOLD = float(os.environ.get("CONGESTION_THRESHOLD", "0.70"))
     RETURN_THRESHOLD = 0.30
 
     POLL_INTERVAL = 2

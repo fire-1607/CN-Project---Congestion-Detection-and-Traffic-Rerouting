@@ -1,3 +1,3 @@
 mode,trials,backup_activated_trials,mean_throughput_mbps,sd_throughput_mbps,mean_packet_loss_percent,sd_packet_loss_percent,mean_one_way_delay_ms,sd_one_way_delay_ms
-static,3,0,1.914,0.0,54.0417,0.0046,4341.885,1.526
-dynamic,3,3,4.9347,0.0006,1.3107,0.0117,366.073,0.202
+static,3,0,1.914,0.0,54.047,0.0,4342.982,2.744
+dynamic,3,3,4.9353,0.0015,1.3057,0.0277,365.8,1.29

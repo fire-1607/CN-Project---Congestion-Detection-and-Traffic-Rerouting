@@ -1,0 +1,7 @@
+{
+  "destination": "10.0.0.2:5001",
+  "target_rate_mbps": 5.0,
+  "duration_seconds": 25.0,
+  "payload_size_bytes": 1200,
+  "packets_sent": 13022
+}

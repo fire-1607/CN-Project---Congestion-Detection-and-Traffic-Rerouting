@@ -19,7 +19,7 @@ TRIALS = int(os.environ.get("TRIALS", "3"))
 DURATION = float(os.environ.get("DURATION", "25"))
 RATE = float(os.environ.get("RATE", "5"))
 
-OSKEN = Path("/home/ubuntu/congestion-rerouting/.venv/bin/osken-manager")
+OSKEN = ROOT / ".venv" / "bin" / "osken-manager"
 PYTHON = sys.executable
 RESULTS = ROOT / "results"
 

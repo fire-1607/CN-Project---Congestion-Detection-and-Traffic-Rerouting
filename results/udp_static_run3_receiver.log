@@ -1,0 +1,11 @@
+Listening on 10.0.0.2:5001
+{
+  "packets_sent": 13022,
+  "packets_received": 5984,
+  "packets_lost": 7038,
+  "packet_loss_percent": 54.047,
+  "payload_bytes_received": 7180800,
+  "elapsed_seconds": 30.009,
+  "throughput_mbps": 1.914,
+  "mean_one_way_delay_ms": 4340.508
+}
