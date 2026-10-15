@@ -1,5 +1,5 @@
 import csv
-import json
+import statistics
 from pathlib import Path
 
 import matplotlib
@@ -9,91 +9,124 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
 GRAPHS = RESULTS / "graphs"
-
-RUNS = {
-    "Static routing": RESULTS / "udp_static_receiver.log",
-    "Dynamic rerouting": RESULTS / "udp_run1_receiver.log",
-}
+INPUT = RESULTS / "repeated_runs.csv"
 
 METRICS = [
-    ("throughput_mbps", "Receiver throughput (Mbps)", "throughput.png"),
-    ("packet_loss_percent", "Packet loss (%)", "packet_loss.png"),
-    ("mean_one_way_delay_ms", "Mean measured one-way delay (ms)", "latency.png"),
+    ("throughput_mbps", "Mean receiver throughput (Mbps)",
+     "throughput.png"),
+    ("packet_loss_percent", "Mean packet loss (%)",
+     "packet_loss.png"),
+    ("mean_one_way_delay_ms", "Mean measured one-way delay (ms)",
+     "latency.png"),
 ]
 
-def read_result(path):
-    if not path.exists():
-        raise FileNotFoundError(f"Missing results file: {path}")
-
-    content = path.read_text()
-    start = content.find("{")
-    if start < 0:
-        raise ValueError(f"No JSON measurement found in {path}")
-
-    data, _ = json.JSONDecoder().raw_decode(content[start:])
-    return data
-
 def main():
-    GRAPHS.mkdir(parents=True, exist_ok=True)
-    rows = []
+    if not INPUT.exists():
+        raise SystemExit(f"Missing {INPUT}")
 
-    for mode, path in RUNS.items():
-        result = read_result(path)
-        rows.append({"mode": mode, **result})
+    with INPUT.open(newline="") as f:
+        rows = list(csv.DictReader(f))
 
-    columns = [
-        "mode",
-        "packets_sent",
-        "packets_received",
-        "packets_lost",
-        "packet_loss_percent",
-        "payload_bytes_received",
-        "elapsed_seconds",
-        "throughput_mbps",
-        "mean_one_way_delay_ms",
+    if not rows:
+        raise SystemExit("No experiment rows found.")
+
+    modes = ["static", "dynamic"]
+    grouped = {mode: [] for mode in modes}
+
+    for row in rows:
+        mode = row["mode"]
+        if mode not in grouped:
+            continue
+        grouped[mode].append(row)
+
+    if any(not grouped[mode] for mode in modes):
+        raise SystemExit("Need both static and dynamic results.")
+
+    def nums(mode, field):
+        return [float(r[field]) for r in grouped[mode]
+                if r.get(field, "") != ""]
+
+    def mean(mode, field):
+        values = nums(mode, field)
+        return statistics.mean(values) if values else None
+
+    def sd(mode, field):
+        values = nums(mode, field)
+        return statistics.stdev(values) if len(values) >= 2 else 0.0
+
+    summary_path = RESULTS / "summary.csv"
+    summary_fields = [
+        "mode", "trials", "backup_activated_trials",
+        "mean_throughput_mbps", "sd_throughput_mbps",
+        "mean_packet_loss_percent", "sd_packet_loss_percent",
+        "mean_one_way_delay_ms", "sd_one_way_delay_ms",
     ]
 
-    csv_path = RESULTS / "comparison.csv"
-    with csv_path.open("w", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=columns)
+    with summary_path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=summary_fields)
         writer.writeheader()
-        for row in rows:
-            writer.writerow({key: row.get(key) for key in columns})
 
-    labels = [row["mode"] for row in rows]
+        for mode in modes:
+            backup_count = sum(
+                r["backup_route_activated"].lower() == "true"
+                for r in grouped[mode]
+            )
+            writer.writerow({
+                "mode": mode,
+                "trials": len(grouped[mode]),
+                "backup_activated_trials": backup_count,
+                "mean_throughput_mbps": round(
+                    mean(mode, "throughput_mbps"), 4
+                ),
+                "sd_throughput_mbps": round(
+                    sd(mode, "throughput_mbps"), 4
+                ),
+                "mean_packet_loss_percent": round(
+                    mean(mode, "packet_loss_percent"), 4
+                ),
+                "sd_packet_loss_percent": round(
+                    sd(mode, "packet_loss_percent"), 4
+                ),
+                "mean_one_way_delay_ms": round(
+                    mean(mode, "mean_one_way_delay_ms"), 3
+                ),
+                "sd_one_way_delay_ms": round(
+                    sd(mode, "mean_one_way_delay_ms"), 3
+                ),
+            })
 
-    for key, ylabel, filename in METRICS:
-        values = [row.get(key) for row in rows]
-        if any(value is None for value in values):
-            print(f"Skipping {filename}: a measurement is missing")
-            continue
+    GRAPHS.mkdir(parents=True, exist_ok=True)
+    labels = ["Static routing", "Dynamic rerouting"]
+
+    for field, ylabel, filename in METRICS:
+        values = [mean(mode, field) for mode in modes]
+        errors = [sd(mode, field) for mode in modes]
 
         fig, ax = plt.subplots(figsize=(7, 4.5))
-        ax.bar(labels, values)
+        bars = ax.bar(
+            labels, values, yerr=errors, capsize=5
+        )
         ax.set_ylabel(ylabel)
-        ax.set_title(ylabel + ": static vs dynamic")
+        ax.set_title(f"{ylabel}: static vs dynamic")
         ax.grid(axis="y", alpha=0.3)
         ax.set_axisbelow(True)
 
-        for index, value in enumerate(values):
-            ax.text(index, value, f"{value:.2f}",
-                    ha="center", va="bottom")
+        for bar, value in zip(bars, values):
+            ax.annotate(
+                f"{value:.3f}",
+                (bar.get_x() + bar.get_width() / 2, bar.get_height()),
+                xytext=(0, 5), textcoords="offset points",
+                ha="center", va="bottom",
+            )
 
         fig.tight_layout()
-        output = GRAPHS / filename
-        fig.savefig(output, dpi=160)
+        fig.savefig(GRAPHS / filename, dpi=160)
         plt.close(fig)
-        print(f"Created {output.relative_to(ROOT)}")
+        print(f"Created {GRAPHS / filename}")
 
-    print(f"Created {csv_path.relative_to(ROOT)}")
-    print("\nResults from the saved runs:")
-    for row in rows:
-        print(
-            f"{row['mode']}: "
-            f"throughput={row.get('throughput_mbps')} Mbps, "
-            f"loss={row.get('packet_loss_percent')}%, "
-            f"delay={row.get('mean_one_way_delay_ms')} ms"
-        )
+    print(f"Created {summary_path}")
+    with summary_path.open() as f:
+        print(f.read())
 
 if __name__ == "__main__":
     main()

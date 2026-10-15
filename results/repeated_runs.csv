@@ -1,0 +1,7 @@
+mode,trial,threshold,packets_sent,packets_received,packets_lost,packet_loss_percent,throughput_mbps,elapsed_seconds,mean_one_way_delay_ms,backup_route_activated
+static,1,5.0,13022,5985,7037,54.039,1.914,30.014,4342.612,False
+static,2,5.0,13022,5985,7037,54.039,1.914,30.015,4342.912,False
+static,3,5.0,13022,5984,7038,54.047,1.914,30.009,4340.131,False
+dynamic,1,0.7,13022,12851,171,1.313,4.935,25.0,365.944,True
+dynamic,2,0.7,13022,12853,169,1.298,4.935,25.0,366.306,True
+dynamic,3,0.7,13022,12850,172,1.321,4.934,25.0,365.97,True
