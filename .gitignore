@@ -218,3 +218,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# SDN runtime files
+.run/
+*.tmp
+
+# Runtime logs
+results/*.log
+results/live_*.json
+results/controller_demo.log
+results/mininet_demo.log
